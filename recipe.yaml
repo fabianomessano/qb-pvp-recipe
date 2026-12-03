@@ -14,7 +14,9 @@ tasks:
     subpath: resources
     dest: ./resources/[cfx]
 
-  # Banco de dados: somente tabelas necessárias para o core e aparência
+  # Banco: schemas conferidos nos SQL oficiais dos recursos utilizados.
+  # houselocations e player_houses ficam vazias; qb-multicharacter/qb-spawn
+  # consultam essas tabelas mesmo sem o sistema de casas ativo.
   - action: connect_database
   - action: query_database
     query: |
@@ -35,7 +37,7 @@ tasks:
 
       CREATE TABLE IF NOT EXISTS `players` (
         `id` INT NOT NULL AUTO_INCREMENT,
-        `citizenid` VARCHAR(11) NOT NULL,
+        `citizenid` VARCHAR(50) NOT NULL,
         `cid` INT DEFAULT NULL,
         `license` VARCHAR(255) NOT NULL,
         `name` VARCHAR(255) NOT NULL,
@@ -55,10 +57,10 @@ tasks:
 
       CREATE TABLE IF NOT EXISTS `playerskins` (
         `id` INT NOT NULL AUTO_INCREMENT,
-        `citizenid` VARCHAR(11) NOT NULL,
+        `citizenid` VARCHAR(255) NOT NULL,
         `model` VARCHAR(255) NOT NULL,
         `skin` TEXT NOT NULL,
-        `active` TINYINT NOT NULL DEFAULT 1,
+        `active` TINYINT(2) NOT NULL DEFAULT 1,
         PRIMARY KEY (`id`),
         KEY `citizenid` (`citizenid`),
         KEY `active` (`active`)
@@ -66,7 +68,7 @@ tasks:
 
       CREATE TABLE IF NOT EXISTS `player_outfits` (
         `id` INT NOT NULL AUTO_INCREMENT,
-        `citizenid` VARCHAR(11) DEFAULT NULL,
+        `citizenid` VARCHAR(50) DEFAULT NULL,
         `outfitname` VARCHAR(50) NOT NULL,
         `model` VARCHAR(50) DEFAULT NULL,
         `skin` TEXT DEFAULT NULL,
@@ -78,10 +80,39 @@ tasks:
 
       CREATE TABLE IF NOT EXISTS `inventories` (
         `id` INT NOT NULL AUTO_INCREMENT,
-        `identifier` VARCHAR(50) NOT NULL,
-        `items` LONGTEXT DEFAULT ('[]'),
+        `identifier` VARCHAR(255) NOT NULL,
+        `items` LONGTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`items`)),
         PRIMARY KEY (`identifier`),
         KEY `id` (`id`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+      CREATE TABLE IF NOT EXISTS `houselocations` (
+        `id` INT NOT NULL AUTO_INCREMENT,
+        `name` VARCHAR(255) DEFAULT NULL,
+        `label` VARCHAR(255) DEFAULT NULL,
+        `coords` TEXT DEFAULT NULL,
+        `owned` TINYINT(2) DEFAULT NULL,
+        `price` INT DEFAULT NULL,
+        `tier` TINYINT(4) DEFAULT NULL,
+        `garage` TEXT NOT NULL DEFAULT '{"y":0,"x":0,"w":0,"z":0}',
+        PRIMARY KEY (`id`),
+        KEY `name` (`name`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+      CREATE TABLE IF NOT EXISTS `player_houses` (
+        `id` INT NOT NULL AUTO_INCREMENT,
+        `house` VARCHAR(50) NOT NULL,
+        `identifier` VARCHAR(50) DEFAULT NULL,
+        `citizenid` VARCHAR(50) DEFAULT NULL,
+        `keyholders` TEXT DEFAULT NULL,
+        `decorations` TEXT DEFAULT NULL,
+        `stash` TEXT DEFAULT NULL,
+        `outfit` TEXT DEFAULT NULL,
+        `logout` TEXT DEFAULT NULL,
+        PRIMARY KEY (`id`),
+        KEY `house` (`house`),
+        KEY `citizenid` (`citizenid`),
+        KEY `identifier` (`identifier`)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
   # oxmysql
@@ -131,7 +162,7 @@ tasks:
 
   # Dependências necessárias para os manifests dos recursos de personagem
   - action: download_github
-    src: https://github.com/mkafrin/PolyZone
+    src: https://github.com/qbcore-fivem/PolyZone
     ref: master
     dest: ./resources/[standalone]/PolyZone
 
@@ -199,8 +230,8 @@ tasks:
       ensure qb-spawn
       ensure PolyZone
       ensure qb-clothing
-      ensure qb-inventory
       ensure qb-weapons
+      ensure qb-inventory
       ensure qb-hud
 
       add_ace group.admin command allow
