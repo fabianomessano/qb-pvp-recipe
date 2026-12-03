@@ -189,5 +189,9 @@ tasks:
       add_principal qbcore.god qbcore.admin
       add_principal qbcore.admin qbcore.mod
 
+  - action: replace_string
+    mode: all_vars
+    file: ./server.cfg
+
   - action: remove_path
     path: ./tmp
