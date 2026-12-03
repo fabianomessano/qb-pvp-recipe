@@ -76,6 +76,14 @@ tasks:
         KEY `outfitId` (`outfitId`)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+      CREATE TABLE IF NOT EXISTS `inventories` (
+        `id` INT NOT NULL AUTO_INCREMENT,
+        `identifier` VARCHAR(50) NOT NULL,
+        `items` LONGTEXT DEFAULT ('[]'),
+        PRIMARY KEY (`identifier`),
+        KEY `id` (`id`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
   # oxmysql
   - action: download_file
     url: https://github.com/overextended/oxmysql/releases/latest/download/oxmysql.zip
@@ -120,6 +128,19 @@ tasks:
     src: https://github.com/qbcore-fivem/qb-clothing
     ref: main
     dest: ./resources/[qb]/qb-clothing
+
+  # Dependências necessárias para os manifests dos recursos de personagem
+  - action: download_github
+    src: https://github.com/mkafrin/PolyZone
+    ref: master
+    dest: ./resources/[standalone]/PolyZone
+
+  # Fornece config.lua importado por qb-multicharacter e qb-spawn.
+  # Não será iniciado; o modo apartamento não faz parte da base PvP.
+  - action: download_github
+    src: https://github.com/qbcore-fivem/qb-apartments
+    ref: main
+    dest: ./resources/[qb]/qb-apartments
 
   # Base de combate
   - action: download_github
@@ -176,6 +197,7 @@ tasks:
       ensure qb-input
       ensure qb-multicharacter
       ensure qb-spawn
+      ensure PolyZone
       ensure qb-clothing
       ensure qb-inventory
       ensure qb-weapons
