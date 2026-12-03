@@ -140,7 +140,7 @@ tasks:
   # Configuração inicial do servidor
   - action: write_file
     file: ./server.cfg
-    content: |
+    data: |
       sv_licenseKey "{{svLicense}}"
       sv_maxclients {{maxClients}}
       set mysql_connection_string "{{dbConnectionString}}"
